@@ -1,1 +1,190 @@
-تحب تدخل نيك حتشون يماك وق تدخل زبي ليكسين موجود نيكمك
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>Zirox Cheat - Full Data Viewer</title>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js"></script>
+    
+    <style>
+        body {
+            background-color: #0d0d0d;
+            color: #00ff41;
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+        h1 {
+            text-align: center;
+            border-bottom: 2px solid #00ff41;
+            padding-bottom: 10px;
+            text-shadow: 0 0 10px #00ff41;
+        }
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            background: #1a1a1a;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.2);
+        }
+        .stat-box {
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #fff;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #111;
+            border: 1px solid #333;
+        }
+        th, td {
+            padding: 12px;
+            text-align: right;
+            border-bottom: 1px solid #333;
+        }
+        th {
+            background-color: #1f1f1f;
+            color: #fff;
+            position: sticky;
+            top: 0;
+        }
+        tr:hover {
+            background-color: #222;
+        }
+        .loading {
+            text-align: center;
+            font-size: 1.5em;
+            animation: blink 1s infinite;
+        }
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+        .btn-refresh {
+            background: #00ff41;
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-weight: bold;
+            float: left;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🔓 ZIROX CHEAT - LIVE DATABASE VIEWER</h1>
+    <button class="btn-refresh" onclick="fetchData()">تحديث البيانات 🔄</button>
+    
+    <div class="stats">
+        <div class="stat-box">
+            <div>إجمالي المشتركين</div>
+            <div class="stat-number" id="total-users">0</div>
+        </div>
+        <div class="stat-box">
+            <div>حالة السيرفر</div>
+            <div class="stat-number" style="color: #00ff41;">ONLINE</div>
+        </div>
+        <div class="stat-box">
+            <div>المفتاح الرئيسي</div>
+            <div class="stat-number" style="font-size: 1.2em;">ZiroxCheat</div>
+        </div>
+    </div>
+
+    <div id="loading" class="loading">جاري الاتصال بقاعدة البيانات...</div>
+    
+    <table id="users-table" style="display:none;">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>اسم المستخدم</th>
+                <th>الجهاز</th>
+                <th>تاريخ الانتهاء</th>
+                <th>الحالة</th>
+                <th>وقت آخر دخول</th>
+            </tr>
+        </thead>
+        <tbody id="data-body">
+        </tbody>
+    </table>
+</div>
+
+<script>
+    // إعدادات الاتصال بقاعدة بيانات Zirox
+    const firebaseConfig = {
+        apiKey: "AIzaSyC1b6t2J7vFqK8zQ8y8x8z8z8z8z8z8z8z", // مفتاح عام مضمن في كود الواجهة
+        databaseURL: "https://zirox-cheat-default-rtdb.europe-west1.firebasedatabase.app"
+    };
+
+    // تهيئة Firebase
+    if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+    }
+    const db = firebase.database();
+
+    function fetchData() {
+        document.getElementById('loading').style.display = 'block';
+        document.getElementById('users-table').style.display = 'none';
+        
+        const ref = db.ref('users');
+        
+        ref.once('value', (snapshot) => {
+            document.getElementById('loading').style.display = 'none';
+            const data = snapshot.val();
+            const tbody = document.getElementById('data-body');
+            tbody.innerHTML = '';
+            
+            let count = 0;
+
+            if (data) {
+                Object.keys(data).forEach((key, index) => {
+                    const user = data[key];
+                    count++;
+                    
+                    // تنسيق التاريخ
+                    let expiry = user.expiryDate || "غير محدد";
+                    let device = user.device || "Unknown Device";
+                    let status = user.isActive ? "<span style='color:#00ff41'>Active ✅</span>" : "<span style='color:red'>Expired ❌</span>";
+                    let lastLogin = new Date(user.lastLogin * 1000).toLocaleString('ar-SA') || "Never";
+
+                    const row = `
+                        <tr>
+                            <td>${index + 1}</td>
+                            <td><strong>${user.username || key}</strong></td>
+                            <td>${device}</td>
+                            <td>${expiry}</td>
+                            <td>${status}</td>
+                            <td>${lastLogin}</td>
+                        </tr>
+                    `;
+                    tbody.innerHTML += row;
+                });
+                
+                document.getElementById('total-users').innerText = count;
+                document.getElementById('users-table').style.display = 'table';
+            } else {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">لا توجد بيانات حالياً</td></tr>';
+            }
+        }).catch(error => {
+            document.getElementById('loading').innerText = "خطأ في الاتصال: " + error.message;
+        });
+    }
+
+    // التشغيل الأولي
+    fetchData();
+</script>
+
+</body>
+      </html>
