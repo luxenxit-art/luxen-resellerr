@@ -1,190 +1,830 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <title>Zirox Cheat - Full Data Viewer</title>
-    <!-- Firebase SDK -->
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js"></script>
-    
-    <style>
-        body {
-            background-color: #0d0d0d;
-            color: #00ff41;
-            font-family: 'Courier New', Courier, monospace;
-            margin: 0;
-            padding: 20px;
-            overflow-x: hidden;
-        }
-        .container {
-            max-width: 1200px;
-            margin: auto;
-        }
-        h1 {
-            text-align: center;
-            border-bottom: 2px solid #00ff41;
-            padding-bottom: 10px;
-            text-shadow: 0 0 10px #00ff41;
-        }
-        .stats {
-            display: flex;
-            justify-content: space-around;
-            margin-bottom: 20px;
-            background: #1a1a1a;
-            padding: 15px;
-            border-radius: 8px;
-            box-shadow: 0 0 15px rgba(0, 255, 65, 0.2);
-        }
-        .stat-box {
-            text-align: center;
-        }
-        .stat-number {
-            font-size: 2em;
-            font-weight: bold;
-            color: #fff;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            background: #111;
-            border: 1px solid #333;
-        }
-        th, td {
-            padding: 12px;
-            text-align: right;
-            border-bottom: 1px solid #333;
-        }
-        th {
-            background-color: #1f1f1f;
-            color: #fff;
-            position: sticky;
-            top: 0;
-        }
-        tr:hover {
-            background-color: #222;
-        }
-        .loading {
-            text-align: center;
-            font-size: 1.5em;
-            animation: blink 1s infinite;
-        }
-        @keyframes blink {
-            50% { opacity: 0; }
-        }
-        .btn-refresh {
-            background: #00ff41;
-            color: #000;
-            border: none;
-            padding: 10px 20px;
-            cursor: pointer;
-            font-weight: bold;
-            float: left;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#030407">
+<title>LUXEN XIT - Admin & Reseller Elite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#030407;
+  --surface:#080c14;
+  --card:rgba(10,15,26,0.88);
+  --border:rgba(30,136,229,0.32);
+  --border-bright:rgba(66,165,245,0.75);
+  --blue:#1E88E5;
+  --blue-lite:#42A5F5;
+  --blue-dark:#1565C0;
+  --text:#FFFFFF;
+  --muted:#90A4AE;
+  --success:#00E676;
+  --danger:#FF1744;
+  --warning:#FF9800;
+  --glow:0 0 22px rgba(30,136,229,0.38), inset 0 0 12px rgba(30,136,229,0.14);
+  --card-shadow:0 12px 34px rgba(0,0,0,0.85), 0 0 18px rgba(30,136,229,0.14);
+}
+*{box-sizing:border-box;font-family:'Cairo',sans-serif;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{
+  background:radial-gradient(circle at 50% 0%, #0b1d3d 0%, #04070e 45%, var(--bg) 100%);
+  color:var(--text);
+  min-height:100dvh;
+  padding:18px 14px 36px;
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+  overflow-x:hidden;
+  position:relative;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  background-image:
+    linear-gradient(rgba(30,136,229,0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(30,136,229,0.045) 1px, transparent 1px);
+  background-size:34px 34px;
+  pointer-events:none;
+  z-index:0;
+}
+.dashboard-container{
+  position:relative;
+  z-index:1;
+  width:100%;
+  max-width:500px;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+
+.header-bar,.brand-logo-container{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.header-bar{margin-bottom:4px;padding:10px 12px;background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:var(--card-shadow);backdrop-filter:blur(10px)}
+.brand-logo-container{width:100%;margin-bottom:14px;padding:4px 2px}
+.brand-logo{font-family:'Orbitron',sans-serif;font-size:1.55rem;font-weight:900;letter-spacing:1.5px;line-height:1.05;color:#fff;text-shadow:0 0 18px rgba(30,136,229,0.55)}
+.brand-logo span{display:block;font-size:.7rem;color:var(--blue-lite);letter-spacing:3.5px;margin-top:3px;font-weight:800}
+
+.top-pill-btn,.nav-btn,.btn-share-vibrant,.btn-copy-mini,.btn-submit,.btn-secondary-dark,.btn-danger-all,.btn-delete-selected,.btn-trash,.maint-badge,.eye-toggle-btn{cursor:pointer;transition:all .22s ease}
+.top-pill-btn{
+  background:linear-gradient(135deg,var(--blue-dark),var(--blue));
+  border:1px solid var(--blue-lite);
+  color:#fff;
+  padding:7px 14px;
+  border-radius:999px;
+  font-size:.73rem;
+  font-weight:800;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  box-shadow:var(--glow);
+}
+.top-pill-btn:hover{transform:translateY(-1px);box-shadow:0 0 26px rgba(66,165,245,0.7)}
+.nav-btns{display:flex;gap:7px;align-items:center}
+.nav-btn{
+  background:rgba(15,23,40,0.9);
+  border:1px solid var(--border);
+  color:var(--muted);
+  padding:6px 12px;
+  border-radius:12px;
+  font-size:.72rem;
+  font-weight:800;
+}
+.nav-btn.active{color:var(--blue-lite);border-color:var(--blue-lite);box-shadow:0 0 14px rgba(30,136,229,0.28)}
+.nav-btn:hover{border-color:var(--blue-lite);color:#fff}
+
+.btn-share-vibrant{
+  background:linear-gradient(135deg,var(--blue-dark),var(--blue));
+  border:1px solid var(--blue-lite);
+  color:#fff;
+  padding:8px 11px;
+  border-radius:10px;
+  font-size:.72rem;
+  font-weight:800;
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  box-shadow:0 0 12px rgba(30,136,229,0.35);
+}
+.btn-share-vibrant:hover{filter:brightness(1.1)}
+.btn-copy-mini{
+  background:rgba(30,136,229,0.14);
+  border:1px solid var(--border);
+  color:var(--blue-lite);
+  padding:8px 10px;
+  border-radius:10px;
+  font-size:.74rem;
+  font-weight:800;
+}
+.btn-copy-mini:hover{border-color:var(--blue-lite);background:rgba(30,136,229,0.26)}
+
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat-card,.accordion-item{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:16px;
+  box-shadow:var(--card-shadow);
+  backdrop-filter:blur(10px);
+}
+.stat-card{padding:15px 12px;text-align:center;position:relative;overflow:hidden}
+.stat-card::after{
+  content:"";
+  position:absolute;
+  top:0;left:15%;right:15%;height:2px;
+  background:linear-gradient(90deg,transparent,var(--blue-lite),transparent);
+  opacity:.65;
+}
+.stat-value{font-family:'Orbitron',sans-serif;font-size:1.55rem;font-weight:900;color:#fff;margin-bottom:3px;overflow-wrap:anywhere}
+.stat-label{font-size:.68rem;color:var(--muted);font-weight:800;letter-spacing:1.2px}
+
+.accordion-item{overflow:hidden}
+.accordion-header{
+  padding:15px 18px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  cursor:pointer;
+  font-weight:800;
+  font-size:.82rem;
+  color:var(--muted);
+  letter-spacing:.6px;
+  user-select:none;
+  background:rgba(255,255,255,0.01);
+}
+.accordion-header.active{color:var(--blue-lite);border-bottom:1px solid rgba(30,136,229,0.16)}
+.accordion-icon{transition:transform .28s ease;font-size:.85rem}
+.accordion-header.active .accordion-icon{transform:rotate(90deg)}
+.accordion-content{padding:14px 16px 18px;display:none;flex-direction:column;gap:11px}
+.accordion-content.show{display:flex}
+
+.input-wrap{position:relative;display:flex;align-items:center;width:100%}
+.input-field{
+  width:100%;
+  background:#04070e;
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:12px 14px;
+  color:#fff;
+  font-family:'Orbitron','Cairo',sans-serif;
+  font-size:.88rem;
+  text-align:center;
+  outline:none;
+  box-shadow:inset 0 0 12px rgba(0,0,0,0.85);
+}
+.input-field:focus{border-color:var(--blue-lite);box-shadow:0 0 14px rgba(30,136,229,0.28)}
+select.input-field{cursor:pointer}
+.eye-toggle-btn{position:absolute;left:12px;background:none;border:0;color:var(--blue-lite);font-size:.95rem;padding:4px}
+
+.btn-submit{
+  width:100%;
+  background:linear-gradient(135deg,var(--blue-dark),var(--blue));
+  border:1px solid var(--blue-lite);
+  border-radius:12px;
+  color:#fff;
+  padding:12px 14px;
+  font-weight:900;
+  font-size:.86rem;
+  letter-spacing:.8px;
+  box-shadow:var(--glow);
+}
+.btn-submit:hover{transform:translateY(-1px);box-shadow:0 0 26px rgba(66,165,245,0.7)}
+.btn-submit:disabled{opacity:.5;cursor:wait;transform:none}
+
+.btn-secondary-dark{
+  background:rgba(30,136,229,0.14);
+  border:1px solid var(--border);
+  border-radius:12px;
+  color:var(--blue-lite);
+  padding:12px 14px;
+  font-weight:800;
+  font-size:.78rem;
+  white-space:nowrap;
+}
+.btn-secondary-dark:hover{border-color:var(--blue-lite);background:rgba(30,136,229,0.25)}
+
+.btn-danger-all{
+  width:100%;
+  background:linear-gradient(135deg,#8e0000,#d50000);
+  border:1px solid var(--danger);
+  border-radius:12px;
+  color:#fff;
+  padding:12px;
+  font-weight:900;
+  font-size:.82rem;
+  box-shadow:0 0 16px rgba(255,23,68,0.25);
+}
+.btn-danger-all:hover{filter:brightness(1.08)}
+
+.maint-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:#04070e;
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:11px 14px;
+}
+.maint-label{font-size:.8rem;font-weight:800;color:#fff}
+.maint-badge{padding:5px 13px;border-radius:9px;font-family:'Orbitron',sans-serif;font-size:.72rem;font-weight:900;border:1px solid transparent}
+.maint-off{background:rgba(0,230,118,0.14);border-color:rgba(0,230,118,0.45);color:var(--success)}
+.maint-on{background:rgba(255,152,0,0.18);border-color:rgba(255,152,0,0.6);color:var(--warning)}
+
+.table-header-action{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
+.btn-delete-selected{
+  background:rgba(255,23,68,0.16);
+  border:1px solid rgba(255,23,68,0.5);
+  color:#ff5277;
+  padding:7px 11px;
+  border-radius:9px;
+  font-size:.72rem;
+  font-weight:800;
+}
+.resellers-table{width:100%;border-collapse:collapse;font-size:.78rem}
+.resellers-table th{color:var(--blue-lite);padding:9px 5px;text-align:right;font-weight:800;border-bottom:1px solid var(--border)}
+.resellers-table td{padding:11px 5px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:middle}
+.code-text{font-family:'Orbitron',sans-serif;font-size:.78rem;color:#fff;font-weight:800;overflow-wrap:anywhere}
+.val-green{color:var(--success);font-family:'Orbitron',sans-serif;font-weight:800}
+.val-num{font-family:'Orbitron',sans-serif;font-weight:700}
+.btn-trash{
+  background:rgba(255,23,68,0.14);
+  border:1px solid rgba(255,23,68,0.42);
+  color:#ff5277;
+  padding:6px 10px;
+  border-radius:9px;
+  font-size:.78rem;
+}
+.btn-trash:hover{background:rgba(255,23,68,0.28)}
+
+.key-item-card{
+  background:#050912;
+  border:1px solid var(--border);
+  padding:11px 12px;
+  border-radius:12px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+}
+
+.msg-box{
+  position:sticky;
+  bottom:10px;
+  background:rgba(8,13,24,0.95);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:10px 14px;
+  font-size:.8rem;
+  text-align:center;
+  min-height:40px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:800;
+  box-shadow:var(--card-shadow);
+  backdrop-filter:blur(10px);
+}
+.msg-box:empty{display:none}
+.hidden{display:none!important}
+.auth-container-center{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  min-height:84dvh;
+  text-align:center;
+  width:100%;
+}
+.auth-card{
+  width:100%;
+  max-width:390px;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:22px 18px;
+  box-shadow:var(--card-shadow);
+  backdrop-filter:blur(12px);
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+.auth-sub{font-size:.72rem;color:var(--muted);letter-spacing:.8px;line-height:1.55;font-weight:700}
+.footer-link-btn{background:none;border:0;color:var(--blue-lite);font-size:.74rem;cursor:pointer;letter-spacing:.8px;font-weight:800}
+.footer-link-btn:hover{text-decoration:underline}
+
+@media(max-width:380px){
+  body{padding:12px 8px 32px}
+  .accordion-content{padding-left:11px;padding-right:11px}
+  .nav-btn{padding:6px 8px;font-size:.68rem}
+  .btn-share-vibrant{padding:7px 9px}
+}
+</style>
 </head>
 <body>
+<div class="dashboard-container" id="appRoot">
 
-<div class="container">
-    <h1>🔓 ZIROX CHEAT - LIVE DATABASE VIEWER</h1>
-    <button class="btn-refresh" onclick="fetchData()">تحديث البيانات 🔄</button>
-    
-    <div class="stats">
-        <div class="stat-box">
-            <div>إجمالي المشتركين</div>
-            <div class="stat-number" id="total-users">0</div>
-        </div>
-        <div class="stat-box">
-            <div>حالة السيرفر</div>
-            <div class="stat-number" style="color: #00ff41;">ONLINE</div>
-        </div>
-        <div class="stat-box">
-            <div>المفتاح الرئيسي</div>
-            <div class="stat-number" style="font-size: 1.2em;">ZiroxCheat</div>
-        </div>
+<div id="resellerLoginView" class="auth-container-center">
+  <div class="brand-logo-container">
+    <button class="top-pill-btn" type="button" onclick="showAdminLogin()">🛡 ADMIN PANEL</button>
+    <div class="brand-logo" style="text-align:left">LUXEN XIT<span>ELITE</span></div>
+  </div>
+  <div class="auth-card">
+    <div class="auth-sub">ENTER YOUR RESELLER CODE<br>TO ACCESS THE PANEL</div>
+    <div style="text-align:right;font-size:.68rem;color:var(--blue-lite);font-weight:800">RESELLER CODE</div>
+    <input type="text" id="resellerInputCode" class="input-field" placeholder="ENTER RESELLER CODE" autocomplete="off">
+    <button class="btn-submit" type="button" onclick="loginAsReseller()">→ UNLOCK PANEL</button>
+    <div style="margin-top:4px;display:flex;flex-direction:column;gap:10px;align-items:center">
+      <span style="font-size:.7rem;color:var(--muted);font-weight:700">No key? Contact @LUXEN_CHANNEL</span>
+      <button class="footer-link-btn" type="button" onclick="showAdminLogin()">🛡 ADMIN ACCESS</button>
     </div>
+  </div>
+</div>
 
-    <div id="loading" class="loading">جاري الاتصال بقاعدة البيانات...</div>
-    
-    <table id="users-table" style="display:none;">
-        <thead>
-            <tr>
-                <th>#</th>
-                <th>اسم المستخدم</th>
-                <th>الجهاز</th>
-                <th>تاريخ الانتهاء</th>
-                <th>الحالة</th>
-                <th>وقت آخر دخول</th>
-            </tr>
-        </thead>
-        <tbody id="data-body">
-        </tbody>
-    </table>
+<div id="adminLoginView" class="auth-container-center hidden">
+  <div class="brand-logo-container">
+    <button class="top-pill-btn" type="button" onclick="showResellerLogin()">👤 RESELLER</button>
+    <div class="brand-logo" style="text-align:left">LUXEN XIT<span>ELITE</span></div>
+  </div>
+  <div class="auth-card">
+    <div class="auth-sub">RESTRICTED AREA<br>AUTHORIZED PERSONNEL ONLY</div>
+    <div class="input-wrap">
+      <input type="password" id="adminInputPass" class="input-field" placeholder="ENTER ADMIN PASSWORD" autocomplete="off" style="padding-left:42px">
+      <button type="button" class="eye-toggle-btn" onclick="toggleAdminPassVis()">👁️</button>
+    </div>
+    <button class="btn-submit" type="button" id="adminLoginBtn" onclick="loginAsAdmin()">→ VERIFY & LOGIN</button>
+    <button class="footer-link-btn" type="button" onclick="showResellerLogin()">◄ BACK TO RESELLER LOGIN</button>
+  </div>
+</div>
+
+<div id="resellerPanel" class="hidden" style="width:100%">
+  <div class="header-bar">
+    <div class="brand-logo" style="font-size:1.18rem">LUXEN XIT<span>ELITE</span></div>
+    <div class="nav-btns">
+      <button class="nav-btn active" type="button">👤 RESELLER</button>
+      <button class="nav-btn" type="button" onclick="logout()">LOGOUT ➔</button>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="auth-sub">YOUR RESELLER CODE</div>
+    <div class="stat-value" id="resellerDisplayCode" style="color:var(--blue-lite)">--</div>
+    <div class="auth-sub" style="margin-top:10px">YOUR BALANCE</div>
+    <div class="stat-value" id="resellerDisplayBalance" style="color:var(--success)">0.00</div>
+    <div style="font-size:.7rem;color:var(--muted);margin-top:3px;font-weight:700">Created <span id="resellerKeysCountBadge" style="color:#fff;font-weight:900">0</span> keys</div>
+  </div>
+
+  <div class="accordion-item">
+    <div class="accordion-header active" onclick="toggleAccordion(this)"><span>⚡ GENERATE KEYS</span><span class="accordion-icon">❯</span></div>
+    <div class="accordion-content show">
+      <div style="font-size:.7rem;color:var(--blue-lite);text-align:right;font-weight:800">مدة المفتاح (DURATION)</div>
+      <select id="keyDurationSelect" class="input-field">
+        <option value="3600000">1 Hour - 0.50</option>
+        <option value="10800000">3 Hours - 1.00</option>
+        <option value="21600000">6 Hours - 1.50</option>
+        <option value="43200000">12 Hours - 2.00</option>
+        <option value="86400000">24 Hours - 2.50</option>
+        <option value="259200000">3 Days - 3.50</option>
+        <option value="604800000">7 Days - 4.50</option>
+        <option value="1296000000">15 Days - 6.00</option>
+        <option value="2592000000" selected>30 Days - 10.00</option>
+      </select>
+      <div style="font-size:.7rem;color:var(--blue-lite);text-align:right;font-weight:800">عدد الأجهزة المسموحة (ALLOWED DEVICES)</div>
+      <select id="keyMaxDevicesSelect" class="input-field">
+        <option value="1" selected>📱 جهاز 1 فقط (1 Device)</option>
+        <option value="2">📱📱 جهازين (2 Devices)</option>
+        <option value="3">📱📱📱 3 أجهزة (3 Devices)</option>
+        <option value="5">💻 5 أجهزة (5 Devices)</option>
+      </select>
+      <div style="display:flex;align-items:center;gap:10px">
+        <input type="number" id="keyQuantityInput" class="input-field" value="1" min="1" max="10" inputmode="numeric" style="max-width:96px">
+        <button class="btn-submit" type="button" id="generateBtn" onclick="generateKeys()">🔥 GENERATE KEYS</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="newKeysResultBox" class="hidden" style="background:rgba(0,230,118,0.08);border:1px solid rgba(0,230,118,0.45);border-radius:16px;padding:15px">
+    <div style="font-size:.75rem;color:var(--success);font-weight:900;margin-bottom:8px">NEW KEYS (<span id="newKeysCountNum">1</span>)</div>
+    <div id="newKeysListContent" style="display:flex;flex-direction:column;gap:8px"></div>
+  </div>
+
+  <div class="accordion-item">
+    <div class="accordion-header active" onclick="toggleAccordion(this)"><span>🔑 MY KEYS</span><span class="accordion-icon">❯</span></div>
+    <div class="accordion-content show">
+      <button class="btn-danger-all" type="button" style="margin-bottom:6px" onclick="deleteAllResellerKeys()">🗑 DELETE ALL MY KEYS</button>
+      <div id="resellerKeysList" style="max-height:250px;overflow-y:auto;display:flex;flex-direction:column;gap:8px">
+        <div style="text-align:center;color:var(--muted);font-size:.8rem">No keys created yet</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="adminPanel" class="hidden" style="width:100%">
+  <div class="header-bar">
+    <div class="brand-logo" style="font-size:1.18rem">LUXEN XIT<span>ELITE</span></div>
+    <div class="nav-btns">
+      <button class="nav-btn active" type="button">⬡ ADMIN</button>
+      <button class="nav-btn" type="button" onclick="logout()">LOGOUT ➔</button>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-value" id="statResellers">0</div><div class="stat-label">RESELLERS</div></div>
+    <div class="stat-card"><div class="stat-value" id="statKeys">0</div><div class="stat-label">KEYS</div></div>
+    <div class="stat-card"><div class="stat-value" id="statBalance" style="color:var(--success)">0.00</div><div class="stat-label">BALANCE</div></div>
+    <div class="stat-card"><div class="stat-value" id="statPrice" style="color:var(--blue-lite)">1.00</div><div class="stat-label">PRICE</div></div>
+  </div>
+
+  <div class="accordion-item">
+    <div class="accordion-header active" onclick="toggleAccordion(this)"><span>🛠 REMOTE SETTINGS & CONFIG</span><span class="accordion-icon">❯</span></div>
+    <div class="accordion-content show">
+      <div class="maint-row">
+        <span class="maint-label">Client Maintenance</span>
+        <button type="button" id="clientMaintBtn" class="maint-badge maint-off" onclick="toggleMaintenance('client')">OFF</button>
+      </div>
+      <div class="maint-row">
+        <span class="maint-label">Reseller Maintenance</span>
+        <button type="button" id="resellerMaintBtn" class="maint-badge maint-off" onclick="toggleMaintenance('reseller')">OFF</button>
+      </div>
+      <div style="font-size:.7rem;color:var(--blue-lite);text-align:right;font-weight:800">HAPP CONFIG (settings/happ_url)</div>
+      <input type="text" id="remoteHappUrlInput" class="input-field" placeholder="happ://..." autocomplete="off">
+      <button class="btn-submit" type="button" onclick="saveRemoteHappUrl()">💾 SAVE HAPP CONFIG</button>
+
+      <div style="font-size:.7rem;color:var(--blue-lite);text-align:right;margin-top:4px;font-weight:800">ANNOUNCEMENT (settings/announcement)</div>
+      <input type="text" id="remoteAnnouncementInput" class="input-field" placeholder="رسالة بث فورية للمستخدمين..." autocomplete="off">
+      <div style="display:flex;gap:8px">
+        <button class="btn-submit" type="button" onclick="saveAnnouncement()">📢 PUBLISH</button>
+        <button class="btn-secondary-dark" type="button" onclick="clearAnnouncement()">🗑 CLEAR</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="accordion-item">
+    <div class="accordion-header" onclick="toggleAccordion(this)"><span>⚠️ SYSTEM KEYS CONTROL</span><span class="accordion-icon">❯</span></div>
+    <div class="accordion-content">
+      <button class="btn-danger-all" type="button" onclick="deleteAllSystemKeys()">🔥 DELETE ALL KEYS IN SYSTEM</button>
+    </div>
+  </div>
+
+  <div class="accordion-item">
+    <div class="accordion-header active" onclick="toggleAccordion(this)"><span>🏷 KEY PRICE</span><span class="accordion-icon">❯</span></div>
+    <div class="accordion-content show">
+      <div style="text-align:center">
+        <div style="font-size:.66rem;color:var(--muted);font-weight:800">CURRENT PRICE</div>
+        <div style="font-family:Orbitron;font-size:1.6rem;color:var(--blue-lite);font-weight:900" id="currentPriceDisplay">1.00</div>
+      </div>
+      <input type="number" id="basePriceInput" class="input-field" value="1.00" step="0.1" inputmode="decimal">
+      <button class="btn-submit" type="button" id="updatePriceBtn" onclick="updateBasePrice()">💾 UPDATE PRICE</button>
+    </div>
+  </div>
+
+  <div class="accordion-item">
+    <div class="accordion-header" onclick="toggleAccordion(this)"><span>👤 ADD RESELLER</span><span class="accordion-icon">❯</span></div>
+    <div class="accordion-content">
+      <input type="text" id="addResellerCode" class="input-field" placeholder="Reseller code" autocomplete="off">
+      <input type="number" id="addResellerBal" class="input-field" placeholder="Initial Balance" value="10" inputmode="decimal">
+      <button class="btn-submit" type="button" onclick="addNewReseller()">➕ ADD RESELLER</button>
+    </div>
+  </div>
+
+  <div class="accordion-item">
+    <div class="accordion-header" onclick="toggleAccordion(this)"><span>💲 CHARGE & MANAGE BALANCE</span><span class="accordion-icon">❯</span></div>
+    <div class="accordion-content">
+      <select id="chargeSelectReseller" class="input-field"></select>
+      <input type="number" id="chargeAmount" class="input-field" placeholder="المبلغ (إضافة أو خصم)" inputmode="decimal">
+      <div style="display:flex;gap:10px">
+        <button class="btn-submit" type="button" onclick="chargeResellerBalance('add')">➕ إضافة رصيد</button>
+        <button class="btn-danger-all" type="button" style="width:auto;flex:1" onclick="chargeResellerBalance('deduct')">➖ خصم رصيد</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="accordion-item">
+    <div class="accordion-header active" onclick="toggleAccordion(this)">
+      <span>👥 RESELLERS <span style="font-size:.75rem;color:var(--blue-lite)" id="totalResellersCount">0 TOTAL</span></span>
+      <span class="accordion-icon">❯</span>
+    </div>
+    <div class="accordion-content show">
+      <div class="table-header-action">
+        <label style="font-size:.75rem;color:var(--muted);display:flex;align-items:center;gap:6px;font-weight:700">
+          <input type="checkbox" id="selectAllCb" onchange="toggleSelectAll(this)"> Select All
+        </label>
+        <button class="btn-delete-selected" type="button" onclick="deleteSelectedResellers()">DELETE SELECTED</button>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="resellers-table">
+          <thead>
+            <tr><th>#</th><th>CODE</th><th>BAL</th><th>KEYS</th><th style="text-align:center">ACTION</th></tr>
+          </thead>
+          <tbody id="adminResellersTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="msg" class="msg-box"></div>
 </div>
 
 <script>
-    // إعدادات الاتصال بقاعدة بيانات Zirox
-    const firebaseConfig = {
-        apiKey: "AIzaSyC1b6t2J7vFqK8zQ8y8x8z8z8z8z8z8z8z", // مفتاح عام مضمن في كود الواجهة
-        databaseURL: "https://zirox-cheat-default-rtdb.europe-west1.firebasedatabase.app"
-    };
+'use strict';
+const GATE_URL = 'https://Luxen-gate.luxenxit-728.workers.dev';
+const CHANNEL_HANDLE = '@LUXEN_CHANNEL';
 
-    // تهيئة Firebase
-    if (!firebase.apps.length) {
-        firebase.initializeApp(firebaseConfig);
-    }
-    const db = firebase.database();
+let activeReseller = null, activeAdminPass = '', genBusy = false, priceBusy = false, msgTimer = null;
+let maintState = { client: false, reseller: false };
+const $ = id => document.getElementById(id);
 
-    function fetchData() {
-        document.getElementById('loading').style.display = 'block';
-        document.getElementById('users-table').style.display = 'none';
-        
-        const ref = db.ref('users');
-        
-        ref.once('value', (snapshot) => {
-            document.getElementById('loading').style.display = 'none';
-            const data = snapshot.val();
-            const tbody = document.getElementById('data-body');
-            tbody.innerHTML = '';
-            
-            let count = 0;
+function escHtml(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+function showMsg(txt,color){const m=$('msg');if(!m)return;m.style.color=color||'#fff';m.textContent=txt;try{m.scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){}clearTimeout(msgTimer);msgTimer=setTimeout(()=>{m.textContent=''},4500)}
+function toggleAccordion(h){h.classList.toggle('active');h.nextElementSibling.classList.toggle('show')}
+function toggleAdminPassVis(){const i=$('adminInputPass');i.type=i.type==='password'?'text':'password'}
+function showAdminLogin(){$('resellerLoginView').classList.add('hidden');$('adminLoginView').classList.remove('hidden');$('msg').textContent=''}
+function showResellerLogin(){$('adminLoginView').classList.add('hidden');$('resellerLoginView').classList.remove('hidden');$('msg').textContent=''}
+function logout(){activeReseller=null;activeAdminPass='';$('resellerPanel').classList.add('hidden');$('adminPanel').classList.add('hidden');$('adminLoginView').classList.add('hidden');$('resellerLoginView').classList.remove('hidden');$('resellerInputCode').value='';$('adminInputPass').value='';$('newKeysResultBox').classList.add('hidden');$('newKeysListContent').innerHTML='';$('msg').textContent=''}
 
-            if (data) {
-                Object.keys(data).forEach((key, index) => {
-                    const user = data[key];
-                    count++;
-                    
-                    // تنسيق التاريخ
-                    let expiry = user.expiryDate || "غير محدد";
-                    let device = user.device || "Unknown Device";
-                    let status = user.isActive ? "<span style='color:#00ff41'>Active ✅</span>" : "<span style='color:red'>Expired ❌</span>";
-                    let lastLogin = new Date(user.lastLogin * 1000).toLocaleString('ar-SA') || "Never";
+async function gatePost(payload){
+  const r = await fetch(GATE_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  let d = null;
+  try { d = await r.json(); } catch (e) {}
+  if (!r.ok || !d || d.ok === false) {
+    throw new Error(d?.error || d?.message || ('Server error ' + r.status));
+  }
+  return d;
+}
 
-                    const row = `
-                        <tr>
-                            <td>${index + 1}</td>
-                            <td><strong>${user.username || key}</strong></td>
-                            <td>${device}</td>
-                            <td>${expiry}</td>
-                            <td>${status}</td>
-                            <td>${lastLogin}</td>
-                        </tr>
-                    `;
-                    tbody.innerHTML += row;
-                });
-                
-                document.getElementById('total-users').innerText = count;
-                document.getElementById('users-table').style.display = 'table';
-            } else {
-                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">لا توجد بيانات حالياً</td></tr>';
-            }
-        }).catch(error => {
-            document.getElementById('loading').innerText = "خطأ في الاتصال: " + error.message;
-        });
-    }
+function normalizeCode(raw){const c=String(raw||'').trim().replace(/\s+/g,'_');return !c||/[.#$\[\]\/]/.test(c)?'':c}
+function toNum(v){const n=parseFloat(v);return Number.isFinite(n)?n:0}
 
-    // التشغيل الأولي
-    fetchData();
+async function loginAsReseller(){
+  const code=normalizeCode($('resellerInputCode').value);if(!code){showMsg('⚠ Enter a valid reseller code!','#FF1744');return}
+  showMsg('⏳ Checking...','#42A5F5');
+  try{
+    const d = await gatePost({ action: 'reseller_login', code });
+    activeReseller = code;
+    $('resellerLoginView').classList.add('hidden');
+    $('resellerPanel').classList.remove('hidden');
+    $('resellerDisplayCode').textContent = code;
+    $('msg').textContent = '';
+    renderResellerData(d.reseller);
+  }catch(e){showMsg('❌ '+e.message,'#FF1744')}
+}
+
+async function loginAsAdmin(){
+  const p=$('adminInputPass').value;if(!p){showMsg('⚠ Enter password!','#FF1744');return}
+  const btn=$('adminLoginBtn');btn.disabled=true;showMsg('⏳ Verifying credentials...','#42A5F5');
+  try{
+    const d = await gatePost({ action: 'admin_login', adminPass: p });
+    activeAdminPass = p;
+    $('adminLoginView').classList.add('hidden');
+    $('adminPanel').classList.remove('hidden');
+    $('msg').textContent = '';
+    renderAdminData(d);
+  }catch(e){showMsg('❌ '+e.message,'#FF1744')}
+  finally{btn.disabled=false}
+}
+
+function renderResellerData(d){
+  if(!d || typeof d !== 'object'){showMsg('❌ This reseller account no longer exists!','#FF1744');logout();return}
+  const bal = toNum(d.balance);
+  $('resellerDisplayBalance').textContent = bal.toFixed(2);
+  const mk = d.my_keys && typeof d.my_keys === 'object' ? d.my_keys : {};
+  const names = Object.keys(mk);
+  $('resellerKeysCountBadge').textContent = names.length;
+  const box = $('resellerKeysList');
+  if(!names.length){box.innerHTML='<div style="text-align:center;color:var(--muted);font-size:.8rem">No keys created yet</div>';return}
+  box.innerHTML=names.map((k,i)=>{
+    const info=mk[k]&&typeof mk[k]==='object'?mk[k]:{},dur=info.durationText||'Custom',dev=info.devicesAllowed||'1';
+    return `<div class="key-item-card">
+      <div style="min-width:0"><div class="code-text" style="color:var(--blue-lite)">#${i+1} ${escHtml(k)}</div><div style="font-size:.7rem;color:var(--muted);font-weight:700">${escHtml(dur)} | Devices: ${escHtml(dev)}</div></div>
+      <div style="display:flex;gap:5px;flex-shrink:0">
+        <button class="btn-copy-mini" type="button" data-act="copykey" data-k="${escHtml(k)}">📋</button>
+        <button class="btn-share-vibrant" type="button" data-act="share" data-k="${escHtml(k)}" data-d="${escHtml(dur)}" data-v="${escHtml(dev)}">📲 SHARE</button>
+        <button class="btn-trash" type="button" data-act="delkey" data-k="${escHtml(k)}">🗑</button>
+      </div></div>`;
+  }).join('');
+}
+
+async function loadResellerPanelData(){
+  if(!activeReseller)return;
+  try{
+    const d = await gatePost({ action: 'reseller_data', code: activeReseller });
+    renderResellerData(d.reseller);
+  }catch(e){showMsg('❌ Error loading data: '+e.message,'#FF1744')}
+}
+
+function fallbackCopy(t){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok}
+function copyText(t,msg){const done=()=>showMsg(msg||'✅ Copied!','var(--success)'),fail=()=>showMsg('❌ Copy failed!','#FF1744');if(navigator.clipboard?.writeText)navigator.clipboard.writeText(t).then(done).catch(()=>fallbackCopy(t)?done():fail());else fallbackCopy(t)?done():fail()}
+
+function copyFullClientText(k,d,v){
+  const message =
+    '🔥 LUXEN XIT ELITE 🔥\n\n' +
+    '🔑 Key: ' + k + '\n' +
+    '⏱ Duration: ' + d + '\n' +
+    '📱 Allowed Devices: ' + (v || '1') + '\n' +
+    '🌐 Channel Link: ' + CHANNEL_HANDLE + '\n\n' +
+    'Enjoy your access!';
+
+  if (navigator.share) {
+    navigator.share({ title: 'LUXEN XIT', text: message }).catch(function(e){
+      if(e.name !== 'AbortError') copyText(message,'✅ Share text copied!');
+    });
+  } else {
+    copyText(message,'✅ Share text copied!');
+  }
+}
+
+async function deleteResellerKey(k){
+  if(!activeReseller||!confirm('هل أنت متأكد من حذف المفتاح: '+k+'؟'))return;
+  try{
+    await gatePost({ action: 'delete_reseller_key', resellerCode: activeReseller, key: k });
+    showMsg('✅ تم حذف المفتاح','var(--success)');
+    await loadResellerPanelData();
+  }catch(e){showMsg('❌ حدث خطأ أثناء الحذف: '+e.message,'#FF1744')}
+}
+
+async function deleteAllResellerKeys(){
+  if(!activeReseller||!confirm('هل تريد حذف جميع مفاتيحك؟'))return;
+  try{
+    await gatePost({ action: 'delete_all_reseller_keys', resellerCode: activeReseller });
+    $('newKeysResultBox').classList.add('hidden');
+    showMsg('✅ تم حذف جميع المفاتيح','var(--success)');
+    await loadResellerPanelData();
+  }catch(e){showMsg('❌ حدث خطأ أثناء الحذف: '+e.message,'#FF1744')}
+}
+
+async function generateKeys(){
+  if(genBusy||!activeReseller)return;
+  const sel=$('keyDurationSelect'),durationMs=Number(sel.value),durationText=sel.options[sel.selectedIndex].text.split(' - ')[0],devicesAllowed=Number($('keyMaxDevicesSelect').value),qty=parseInt($('keyQuantityInput').value,10);
+  if(!Number.isInteger(qty)||qty<1||qty>10){showMsg('⚠ Quantity must be between 1 and 10!','#FF1744');return}
+  genBusy=true;const btn=$('generateBtn');btn.disabled=true;showMsg('⏳ Generating keys...','#42A5F5');
+  try{
+    const d = await gatePost({ action: 'generate_keys', resellerCode: activeReseller, durationMs, durationText, devicesAllowed, qty });
+    const keys = Array.isArray(d.keys) ? d.keys : [];
+    if(!keys.length){showMsg('⚠ The server returned no keys!','#FF1744');await loadResellerPanelData();return}
+    $('newKeysCountNum').textContent=keys.length;
+    $('newKeysListContent').innerHTML=keys.map((k,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#04070e;padding:10px;border-radius:10px;border:1px solid rgba(0,230,118,0.32)"><div style="min-width:0"><span style="font-size:.75rem;color:var(--muted)">#${i+1}</span> <span class="code-text" style="color:var(--success)">${escHtml(k)}</span></div><div style="display:flex;gap:5px;flex-shrink:0"><button class="btn-copy-mini" type="button" data-act="copykey" data-k="${escHtml(k)}">📋</button><button class="btn-share-vibrant" type="button" data-act="share" data-k="${escHtml(k)}" data-d="${escHtml(durationText)}" data-v="${devicesAllowed}">📲 SHARE</button></div></div>`).join('');
+    $('newKeysResultBox').classList.remove('hidden');
+    showMsg('✅ Keys generated successfully!','var(--success)');
+    await loadResellerPanelData();
+  }catch(e){showMsg('❌ '+e.message,'#FF1744')}finally{genBusy=false;btn.disabled=false}
+}
+
+function renderMaintButtons(){
+  const c=$('clientMaintBtn'),r=$('resellerMaintBtn');
+  if(c){c.textContent=maintState.client?'ON':'OFF';c.className='maint-badge '+(maintState.client?'maint-on':'maint-off')}
+  if(r){r.textContent=maintState.reseller?'ON':'OFF';r.className='maint-badge '+(maintState.reseller?'maint-on':'maint-off')}
+}
+
+async function toggleMaintenance(target){
+  const next=!maintState[target];
+  try{
+    await gatePost({ action: 'set_maintenance', adminPass: activeAdminPass, target, value: next });
+    maintState[target]=next;renderMaintButtons();
+    showMsg('✅ Updated '+target+' maintenance: '+(next?'ON':'OFF'),'var(--success)');
+  }catch(e){showMsg('❌ Error updating maintenance: '+e.message,'#FF1744')}
+}
+
+async function saveRemoteHappUrl(){
+  const val=($('remoteHappUrlInput').value||'').trim();if(!val){showMsg('⚠ Enter Happ config URL!','#FF1744');return}
+  try{
+    await gatePost({ action: 'save_happ_url', adminPass: activeAdminPass, happUrl: val });
+    showMsg('✅ Happ config saved!','var(--success)');
+  }catch(e){showMsg('❌ Error saving config: '+e.message,'#FF1744')}
+}
+
+async function saveAnnouncement(){
+  const txt=($('remoteAnnouncementInput').value||'').trim();if(!txt){showMsg('⚠ Enter announcement text!','#FF1744');return}
+  try{
+    await gatePost({ action: 'save_announcement', adminPass: activeAdminPass, announcement: txt });
+    showMsg('📢 Announcement published!','var(--success)');
+  }catch(e){showMsg('❌ Error publishing announcement: '+e.message,'#FF1744')}
+}
+
+async function clearAnnouncement(){
+  try{
+    await gatePost({ action: 'clear_announcement', adminPass: activeAdminPass });
+    $('remoteAnnouncementInput').value='';
+    showMsg('🗑 Announcement cleared!','var(--success)');
+  }catch(e){showMsg('❌ Error clearing announcement: '+e.message,'#FF1744')}
+}
+
+function renderAdminData(d){
+  const sObj = (d.settings && typeof d.settings === 'object') ? d.settings : {};
+  const mObj = (sObj.maintenance && typeof sObj.maintenance === 'object') ? sObj.maintenance : {};
+  maintState.client = mObj.client === true;
+  maintState.reseller = mObj.reseller === true;
+  renderMaintButtons();
+  if(typeof sObj.happ_url === 'string') $('remoteHappUrlInput').value = sObj.happ_url;
+  if(typeof sObj.announcement === 'string') $('remoteAnnouncementInput').value = sObj.announcement;
+
+  const price = (sObj.price !== undefined && sObj.price !== null && !isNaN(sObj.price)) ? parseFloat(sObj.price) : 1;
+  $('statPrice').textContent = price.toFixed(2);
+  $('currentPriceDisplay').textContent = price.toFixed(2);
+  $('basePriceInput').value = price.toFixed(2);
+  $('statKeys').textContent = Number(d.keysCount) || 0;
+
+  const rd = (d.resellers && typeof d.resellers === 'object') ? d.resellers : {};
+  const tbody = $('adminResellersTableBody'), select = $('chargeSelectReseller');
+  tbody.innerHTML = '';
+  select.innerHTML = '<option value="">Select Reseller</option>';
+  let count = 0, total = 0, rows = '';
+  Object.keys(rd).forEach(code => {
+    const o = rd[code], bal = o && typeof o === 'object' ? toNum(o.balance) : toNum(o);
+    const kc = o && typeof o === 'object' && o.my_keys && typeof o.my_keys === 'object' ? Object.keys(o.my_keys).length : 0;
+    total += bal; count++;
+    const op = document.createElement('option');
+    op.value = code; op.textContent = code + ' (Bal: ' + bal.toFixed(2) + ')';
+    select.appendChild(op);
+    rows += `<tr><td><input type="checkbox" class="reseller-cb" value="${escHtml(code)}"></td><td class="code-text">${escHtml(code)}</td><td class="val-green">${bal.toFixed(2)}</td><td class="val-num">${kc}</td><td style="text-align:center"><button class="btn-trash" type="button" data-act="delres" data-c="${escHtml(code)}">🗑</button></td></tr>`;
+  });
+  tbody.innerHTML = rows;
+  $('selectAllCb').checked = false;
+  $('statResellers').textContent = count;
+  $('totalResellersCount').textContent = count + ' TOTAL';
+  $('statBalance').textContent = total.toFixed(2);
+}
+
+async function loadAdminDashboard(){
+  try{
+    const d = await gatePost({ action: 'admin_data', adminPass: activeAdminPass });
+    renderAdminData(d);
+  }catch(e){showMsg('❌ Error loading dashboard: '+e.message,'#FF1744')}
+}
+
+async function updateBasePrice(){
+  if(priceBusy)return;const p=parseFloat($('basePriceInput').value);if(!Number.isFinite(p)||p<0){showMsg('⚠ Enter a valid price!','#FF1744');return}
+  priceBusy=true;const b=$('updatePriceBtn');b.disabled=true;showMsg('⏳ Updating price...','#42A5F5');
+  try{
+    await gatePost({ action: 'update_price', adminPass: activeAdminPass, price: p });
+    showMsg('✅ Price updated successfully!','var(--success)');
+    await loadAdminDashboard();
+  }catch(e){showMsg('❌ '+e.message,'#FF1744')}finally{priceBusy=false;b.disabled=false}
+}
+
+async function addNewReseller(){
+  const raw=$('addResellerCode').value,code=normalizeCode(raw),bal=parseFloat($('addResellerBal').value);
+  if(!code){showMsg('⚠ Enter a valid reseller code!','#FF1744');return}if(!Number.isFinite(bal)||bal<0){showMsg('⚠ Enter a valid balance!','#FF1744');return}
+  try{
+    await gatePost({ action: 'add_reseller', adminPass: activeAdminPass, code, rawCode: raw.trim(), balance: bal });
+    showMsg('✅ Reseller added successfully!','var(--success)');
+    $('addResellerCode').value='';$('addResellerBal').value='10';
+    await loadAdminDashboard();
+  }catch(e){showMsg('❌ '+e.message,'#FF1744')}
+}
+
+async function chargeResellerBalance(action){
+  const code=$('chargeSelectReseller').value,amt=parseFloat($('chargeAmount').value);
+  if(!code||!Number.isFinite(amt)||amt<=0){showMsg('⚠ Select reseller & amount!','#FF1744');return}
+  try{
+    const d = await gatePost({ action: 'charge_balance', adminPass: activeAdminPass, code, amount: amt, mode: action });
+    $('chargeAmount').value='';
+    showMsg('✅ New Balance: '+Number(d.balance).toFixed(2),'var(--success)');
+    await loadAdminDashboard();
+  }catch(e){showMsg('❌ '+e.message,'#FF1744')}
+}
+
+function toggleSelectAll(m){document.querySelectorAll('.reseller-cb').forEach(c=>c.checked=m.checked)}
+
+async function deleteSelectedResellers(){
+  const selected=Array.from(document.querySelectorAll('.reseller-cb:checked')).map(c=>c.value);if(!selected.length){showMsg('⚠ No resellers selected!','#FF1744');return}if(!confirm('Delete '+selected.length+' resellers?'))return;
+  try{
+    await gatePost({ action: 'delete_selected_resellers', adminPass: activeAdminPass, codes: selected });
+    showMsg('🗑 Deleted successfully!','var(--success)');
+    await loadAdminDashboard();
+  }catch(e){showMsg('❌ Error deleting resellers: '+e.message,'#FF1744')}
+}
+
+async function deleteReseller(code){
+  if(!confirm('Delete '+code+'?'))return;
+  try{
+    await gatePost({ action: 'delete_reseller', adminPass: activeAdminPass, code });
+    showMsg('🗑 Deleted successfully!','var(--success)');
+    await loadAdminDashboard();
+  }catch(e){showMsg('❌ Error deleting reseller: '+e.message,'#FF1744')}
+}
+
+async function deleteAllSystemKeys(){
+  if(!confirm('تحذير: هل أنت متأكد من حذف جميع المفاتيح لجميع الموزعين؟'))return;showMsg('⏳ جاري الحذف...','#42A5F5');
+  try{
+    await gatePost({ action: 'delete_all_system_keys', adminPass: activeAdminPass });
+    showMsg('✅ تم حذف جميع المفاتيح','var(--success)');
+    await loadAdminDashboard();
+  }catch(e){showMsg('❌ حدث خطأ: '+e.message,'#FF1744')}
+}
+
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act;
+  if(a==='copykey')copyText(el.dataset.k,'✅ Key Copied!');
+  else if(a==='share')copyFullClientText(el.dataset.k,el.dataset.d,el.dataset.v);
+  else if(a==='delkey')deleteResellerKey(el.dataset.k);
+  else if(a==='delres')deleteReseller(el.dataset.c);
+});
+$('resellerInputCode').addEventListener('keydown',e=>{if(e.key==='Enter')loginAsReseller()});
+$('adminInputPass').addEventListener('keydown',e=>{if(e.key==='Enter')loginAsAdmin()});
 </script>
-
 </body>
-      </html>
+</html>
